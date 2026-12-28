@@ -1,29 +1,6 @@
-const fs = require("fs");
-const path = require("path");
+// Compatibility entry point; canonical source and assets live in apps/sportwerk_web.
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 
-const Babel = require("../static/vendor/babel.min.js");
-
-const rootDir = path.resolve(__dirname, "..");
-const staticDir = path.join(rootDir, "static");
-const outputDir = path.join(staticDir, "compiled");
-const entries = ["dashboard", "trello", "teilnahmebedingungen", "aufgabenverwaltung"];
-
-fs.mkdirSync(outputDir, { recursive: true });
-
-for (const entry of entries) {
-  const sourcePath = path.join(staticDir, `${entry}.jsx`);
-  const outputPath = path.join(outputDir, `${entry}.js`);
-  const source = fs.readFileSync(sourcePath, "utf8");
-  const result = Babel.transform(source, {
-    presets: [["react", { runtime: "classic" }]],
-    sourceType: "script",
-    comments: false,
-  });
-
-  fs.writeFileSync(
-    outputPath,
-    `// Generated from ../${entry}.jsx by scripts/build-jsx.js\n${result.code}\n`,
-    "utf8",
-  );
-  console.log(`Built static/compiled/${entry}.js`);
-}
+const target = path.join(__dirname, "..", "apps", "sportwerk_web", "scripts", "build-jsx.js");
+execFileSync(process.execPath, [target], { stdio: "inherit" });

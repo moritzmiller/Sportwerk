@@ -1,0 +1,2 @@
+# Backwards-compatible root install entry point for optional internal utilities.
+-r tools/requirements.txt

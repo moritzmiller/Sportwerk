@@ -1,0 +1,11 @@
+# Optional standalone utilities (not required by the Flask web service).
+google-api-python-client
+google-auth-oauthlib
+google-apps-meet
+jinja2
+matplotlib
+numpy
+openpyxl
+pandas
+seaborn
+weasyprint
