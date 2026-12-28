@@ -791,15 +791,28 @@ def freie_presse_auth_status_payload() -> dict[str, Any]:
 
 
 def _check_same_origin_post() -> bool:
-    if request.headers.get("Sec-Fetch-Site", "").lower() == "cross-site":
+    fetch_site = request.headers.get("Sec-Fetch-Site", "").lower()
+    if fetch_site == "cross-site":
         return False
     origin = request.headers.get("Origin")
     if not origin:
         return True
     parsed_origin = urlparse(origin)
-    return (
+    origin_matches_request = (
         parsed_origin.scheme.lower() == request.scheme.lower()
         and parsed_origin.netloc.lower() == request.host.lower()
+    )
+    if origin_matches_request:
+        return True
+
+    # Next.js and other reverse proxies may forward the browser's Origin while
+    # Flask sees the internal upstream host/scheme. Fetch Metadata is set by the
+    # browser (not script code), so same-origin is a safe fallback for that
+    # proxy-rewritten request. Keep rejecting cross-site requests above.
+    return (
+        fetch_site == "same-origin"
+        and parsed_origin.scheme.lower() in {"http", "https"}
+        and bool(parsed_origin.netloc)
     )
 
 
