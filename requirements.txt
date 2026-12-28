@@ -1,10 +1,2 @@
-Flask
-beautifulsoup4
-google-auth
-gunicorn
-openai
-Pillow
-playwright
-python-docx
-reportlab
-requests
+# Backwards-compatible root install entry point.
+-r apps/sportwerk_web/requirements.txt
